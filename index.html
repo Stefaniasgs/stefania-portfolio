@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stefania Guedes · Dados & Cybersecurity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:          #0f0d15;
+    --bg-elev:     #17141f;
+    --grafite:     #1e1b26;
+    --border:      rgba(255,255,255,0.09);
+    --border-lt:   rgba(255,255,255,0.15);
+    --text:        #f5f3f7;
+    --muted:       #a99fc2;
+    --muted-2:     #736b8a;
+
+    --cyber:       #342066;
+    --cyber-lt:    rgba(52,32,102,0.4);
+    --cyber-glow:  rgba(92,58,180,0.35);
+
+    --dados:       #553199;
+    --dados-lt:    rgba(85,49,153,0.35);
+    --dados-glow:  rgba(120,80,220,0.3);
+
+    --accent:      #d3fc72;
+    --accent-dim:  rgba(211,252,114,0.12);
+    --accent-bd:   rgba(211,252,114,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  img { max-width: 100%; display: block; }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+  section { padding: 6rem 0; position: relative; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.9rem;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .eyebrow::before { content: ''; width: 16px; height: 1px; background: var(--accent); display: inline-block; }
+
+  h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--text); line-height: 1.15; }
+  h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); margin-bottom: 1rem; font-weight: 800; }
+  h2 .hl { color: var(--accent); }
+  p { color: var(--muted); }
+  p strong { color: var(--text); font-weight: 600; }
+
+  /* ===== SIGNATURE RAIL ===== */
+  #rail {
+    position: fixed; top: 0; left: 0; width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--cyber) 0%, var(--dados) 100%);
+    z-index: 500;
+  }
+  #rail-dot {
+    position: absolute; left: -3px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 12px var(--accent);
+    transform: translateY(-50%);
+    transition: top 0.15s linear;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 400;
+    background: rgba(15,13,21,0.85); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 1.1rem 0;
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding-left: 1rem; }
+  .nav-logo { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; color: var(--text); letter-spacing: 0.05em; }
+  .nav-logo span { color: var(--accent); }
+  .nav-right { display: flex; align-items: center; gap: 2rem; }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  #lang-toggle { display: flex; gap: 0.3rem; }
+  .lang-btn { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; letter-spacing: 0.08em; padding: 0.3rem 0.65rem; border-radius: 3px; cursor: pointer; border: 1px solid var(--border-lt); background: transparent; color: var(--muted); transition: all .2s; }
+  .lang-btn.active { background: var(--accent); color: #0f0d15; border-color: var(--accent); font-weight: 700; }
+  .lang-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== HERO ===== */
+  #hero { min-height: 100vh; display: flex; align-items: center; padding-top: 90px; }
+  .hero-glow-a { position: absolute; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, var(--cyber-glow) 0%, transparent 70%); top: 10%; left: -10%; pointer-events: none; }
+  .hero-glow-b { position: absolute; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, var(--dados-glow) 0%, transparent 70%); bottom: 5%; right: -10%; pointer-events: none; }
+  .hero-name { font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 800; line-height: 1.05; margin-bottom: 1.1rem; letter-spacing: -0.02em; }
+  .hero-name .accent { color: var(--accent); }
+  .hero-sub { max-width: 600px; font-size: 1.08rem; margin-bottom: 2.6rem; }
+  .hero-role { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--muted-2); margin-bottom: 1.4rem; letter-spacing: 0.03em; }
+
+  .trail-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; max-width: 680px; margin-bottom: 3rem; }
+  .trail-card {
+    border-radius: 12px; padding: 1.6rem; border: 1px solid var(--border);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .trail-card.cyber { background: linear-gradient(160deg, var(--cyber-lt), transparent); }
+  .trail-card.dados { background: linear-gradient(160deg, var(--dados-lt), transparent); }
+  .trail-card:hover { transform: translateY(-4px); border-color: var(--accent-bd); box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+  .trail-icon { font-size: 1.5rem; }
+  .trail-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .trail-desc { font-size: 0.82rem; color: var(--muted); }
+  .trail-arrow { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--accent); margin-top: 0.3rem; }
+
+  .hero-stats { display: flex; gap: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .stat-num { font-size: 1.9rem; font-weight: 800; color: var(--text); }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted-2); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ===== SOBRE ===== */
+  #sobre { background: var(--bg-elev); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .sobre-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 4rem; }
+  .sobre-text p { margin-bottom: 1.15rem; font-size: 0.98rem; max-width: 560px; }
+
+  .certs-title { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); margin-bottom: 1rem; margin-top: 0.5rem; }
+  .cert-item { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.85rem 0; border-bottom: 1px solid var(--border); }
+  .cert-item:last-child { border-bottom: none; }
+  .cert-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+  .cert-dot.cyber { background: #8a6fd6; box-shadow: 0 0 8px rgba(138,111,214,0.6); }
+  .cert-dot.dados { background: #b89aff; box-shadow: 0 0 8px rgba(184,154,255,0.5); }
+  .cert-dot.geral { background: var(--accent); box-shadow: 0 0 8px rgba(211,252,114,0.5); }
+  .cert-issuer { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); margin-bottom: 0.15rem; }
+  .cert-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+  .cert-detail { font-size: 0.76rem; color: var(--muted); margin-top: 0.1rem; }
+  .cert-verify { font-size: 0.68rem; color: var(--muted-2); margin-top: 0.25rem; display: inline-block; transition: color .2s; }
+  .cert-verify:hover { color: var(--accent); }
+
+  /* ===== PROJECT SECTIONS ===== */
+  #cyber-projects { background: var(--bg); }
+  #dados-projects { background: var(--bg-elev); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.6rem; }
+
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.4rem; }
+  .project-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem;
+    display: flex; flex-direction: column; gap: 0.9rem;
+    background: var(--bg-elev);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  #dados-projects .project-card { background: var(--bg); }
+  .project-card:hover { transform: translateY(-3px); }
+  #cyber-projects .project-card:hover { border-color: rgba(138,111,214,0.5); box-shadow: 0 10px 34px var(--cyber-glow); }
+  #dados-projects .project-card:hover { border-color: rgba(184,154,255,0.5); box-shadow: 0 10px 34px var(--dados-glow); }
+  .project-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .project-icon { font-size: 1.4rem; }
+  .project-link { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); border: 1px solid var(--border-lt); padding: 0.3rem 0.6rem; border-radius: 4px; transition: all .2s; }
+  .project-link:hover { color: var(--accent); border-color: var(--accent-bd); }
+  .project-title { font-weight: 700; font-size: 1rem; color: var(--text); }
+  .project-desc { font-size: 0.85rem; color: var(--muted); flex: 1; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; padding: 0.2rem 0.55rem; border-radius: 4px; letter-spacing: 0.03em; }
+  #cyber-projects .tag { color: #c4b3f2; background: rgba(138,111,214,0.12); border: 1px solid rgba(138,111,214,0.25); }
+  #dados-projects .tag { color: #d8c8ff; background: rgba(184,154,255,0.1); border: 1px solid rgba(184,154,255,0.22); }
+
+  /* Featured project (with images) */
+  .featured { margin-top: 2.4rem; border: 1px solid var(--border); border-radius: 14px; padding: 2rem; background: var(--bg-elev); }
+  #dados-projects .featured { background: var(--bg); }
+  .featured-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.2rem; align-items: start; }
+  .featured-img-wrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .featured-imgs { display: flex; flex-direction: column; gap: 0.9rem; }
+  .featured-img-label { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); background: var(--accent-dim); padding: 0.4rem 0.8rem; border-bottom: 1px solid var(--accent-bd); }
+  .featured-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .featured-text { font-size: 0.87rem; color: var(--muted); margin-bottom: 0.9rem; }
+  .pipeline { display: flex; flex-direction: column; gap: 0.25rem; margin: 1rem 0; }
+  .pipe-step { display: flex; align-items: center; gap: 0.7rem; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 0.5rem 0.9rem; }
+  #dados-projects .pipe-step { background: var(--bg-elev); }
+  .pipe-num { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--accent); font-weight: 700; min-width: 20px; }
+  .pipe-label { font-size: 0.78rem; color: var(--text); }
+  .pipe-arrow { font-size: 0.7rem; color: var(--accent); opacity: 0.5; padding-left: 1rem; }
+  .btn-view { display: inline-block; margin-top: 1.2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; padding: 0.7rem 1.4rem; border-radius: 6px; background: var(--accent); color: #0f0d15; transition: all .2s; }
+  .btn-view:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+  /* ===== SKILLS ===== */
+  #skills { background: var(--bg); }
+  .skills-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .skills-col-label { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.2rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+  .skills-col-label.cyber { color: #b8a4ee; }
+  .skills-col-label.dados { color: #d8c8ff; }
+  .skill-row { margin-bottom: 1.1rem; }
+  .skill-row-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem; }
+  .skill-row-name { font-size: 0.87rem; font-weight: 600; color: var(--text); }
+  .skill-row-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted-2); }
+  .skill-bar-bg { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .skill-bar-fill { height: 100%; border-radius: 2px; transform-origin: left; animation: grow 1.1s ease both; }
+  #skills .cyber .skill-bar-fill { background: linear-gradient(90deg, #6a4bb8, var(--accent)); }
+  #skills .dados .skill-bar-fill { background: linear-gradient(90deg, var(--dados), var(--accent)); }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* ===== CONTATO ===== */
+  #contato { background: var(--bg-elev); border-top: 1px solid var(--border); }
+  .contato-inner { max-width: 720px; margin: 0 auto; text-align: center; }
+  .contato-sub { margin: 0 auto 2.6rem; max-width: 480px; }
+  .contact-items { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 0.5rem; }
+  .contact-item { display: flex; align-items: center; gap: 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; text-align: left; transition: border-color .2s, transform .2s; }
+  .contact-item:hover { border-color: var(--accent-bd); transform: translateY(-2px); }
+  .contact-icon { width: 36px; height: 36px; background: var(--accent-dim); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .contact-icon svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2; }
+  .contact-label { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-2); margin-bottom: 0.1rem; }
+  .contact-value { font-weight: 600; font-size: 0.85rem; color: var(--text); }
+
+  /* ===== FOOTER ===== */
+  footer { padding: 2rem 0; border-top: 1px solid var(--border); background: var(--bg); }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .footer-copy { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted-2); }
+  .footer-copy .accent { color: var(--accent); }
+
+  .fade-in { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-lt); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  @media (max-width: 860px) {
+    .sobre-grid, .featured-layout, .skills-cols { grid-template-columns: 1fr; gap: 2.2rem; }
+    .trail-cards { grid-template-columns: 1fr; }
+    .contact-items { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="rail"><div id="rail-dot"></div></div>
+
+<nav>
+  <div class="container nav-inner">
+    <span class="nav-logo">&gt; stefania<span>.</span>guedes</span>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#sobre" data-en="about" data-pt="sobre">sobre</a></li>
+        <li><a href="#cyber-projects" data-en="cybersecurity" data-pt="cybersecurity">cybersecurity</a></li>
+        <li><a href="#dados-projects" data-en="data" data-pt="dados">dados</a></li>
+        <li><a href="#skills" data-en="skills" data-pt="skills">skills</a></li>
+        <li><a href="#contato" data-en="contact" data-pt="contato">contato</a></li>
+      </ul>
+      <div id="lang-toggle">
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn active" onclick="setLang('pt')">PT</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow-a"></div>
+  <div class="hero-glow-b"></div>
+  <div class="container">
+    <div class="eyebrow" data-en="Computer Science" data-pt="Ciência da Computação">Ciência da Computação</div>
+    <h1 class="hero-name">Stefania <span class="accent">Guedes</span>.</h1>
+    <p class="hero-role">Cybersecurity · SOC · Data Analysis · Power BI · Python</p>
+    <p class="hero-sub" data-en="I work across two complementary fronts: defensive cybersecurity and data analysis, with practical projects in both." data-pt="Atuo em duas frentes complementares: cibersegurança defensiva e análise de dados, com projetos práticos nas duas.">
+      Atuo em duas frentes complementares: cibersegurança defensiva e análise de dados, com projetos práticos nas duas.
+    </p>
+
+    <div class="trail-cards">
+      <a href="#cyber-projects" class="trail-card cyber">
+        <div class="trail-icon">🛡️</div>
+        <div class="trail-title" data-en="Cybersecurity" data-pt="Cybersecurity">Cybersecurity</div>
+        <div class="trail-desc" data-en="SOC, OWASP, Linux, defensive security" data-pt="SOC, OWASP, Linux, segurança defensiva">SOC, OWASP, Linux, segurança defensiva</div>
+        <div class="trail-arrow" data-en="View projects →" data-pt="Ver projetos →">Ver projetos →</div>
+      </a>
+      <a href="#dados-projects" class="trail-card dados">
+        <div class="trail-icon">📊</div>
+        <div class="trail-title" data-en="Data & BI" data-pt="Dados & BI">Dados & BI</div>
+        <div class="trail-desc" data-en="Power BI, Python, SQL, ETL" data-pt="Power BI, Python, SQL, ETL">Power BI, Python, SQL, ETL</div>
+        <div class="trail-arrow" data-en="View projects →" data-pt="Ver projetos →">Ver projetos →</div>
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">9<span>+</span></div>
+        <div class="stat-label" data-en="Certifications" data-pt="Certificações">Certificações</div>
+      </div>
+      <div>
+        <div class="stat-num">5</div>
+        <div class="stat-label" data-en="Practical Projects" data-pt="Projetos Práticos">Projetos Práticos</div>
+      </div>
+      <div>
+        <div class="stat-num">2</div>
+        <div class="stat-label" data-en="Focus Areas" data-pt="Frentes de Atuação">Frentes de Atuação</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE (unificado, com trajetória + certificações) -->
+<section id="sobre">
+  <div class="container">
+    <div class="sobre-grid">
+      <div class="sobre-text fade-in">
+        <div class="eyebrow" data-en="about me" data-pt="sobre mim">sobre mim</div>
+        <h2><span data-en="Who am " data-pt="Quem sou ">Who am </span><span class="hl" data-en="I?" data-pt="eu?">eu?</span></h2>
+
+        <p data-en="I'm a Computer Science student, working across two complementary fronts: cybersecurity and data analysis."
+           data-pt="Estudante de Ciência da Computação, atuando em duas frentes complementares: cibersegurança e análise de dados.">
+          Estudante de Ciência da Computação, atuando em duas frentes complementares: cibersegurança e análise de dados.
+        </p>
+
+        <p data-en="On the security side, my foundation comes from the Cisco Networking Academy — covering SOC operations, threat analysis and network protection — combined with hands-on experience in Linux administration and Python scripts for security automation."
+           data-pt="Do lado da segurança, minha base vem da Cisco Networking Academy — operações de SOC, análise de ameaças e proteção de redes — combinada com experiência prática em administração Linux e scripts Python para automação de segurança.">
+          Do lado da segurança, minha base vem da Cisco Networking Academy — operações de SOC, análise de ameaças e proteção de redes — combinada com experiência prática em administração Linux e scripts Python para automação de segurança.
+        </p>
+
+        <p data-en="On the data side, I have hands-on experience in <strong>SQL/MySQL</strong> for querying and managing relational databases, and <strong>Python</strong> (Pandas, openpyxl) for data processing, cleaning and automation. I build interactive <strong>dashboards in Power BI</strong> with DAX measures and ETL pipelines using Power Query."
+           data-pt="Do lado dos dados, tenho experiência prática em <strong>SQL/MySQL</strong> para consultas e manipulação de bases relacionais, e <strong>Python</strong> (Pandas, openpyxl) para tratamento, limpeza e automação de dados. Desenvolvo <strong>dashboards interativos no Power BI</strong> com medidas DAX e pipelines ETL com Power Query.">
+          Do lado dos dados, tenho experiência prática em <strong>SQL/MySQL</strong> para consultas e manipulação de bases relacionais, e <strong>Python</strong> (Pandas, openpyxl) para tratamento, limpeza e automação de dados. Desenvolvo <strong>dashboards interativos no Power BI</strong> com medidas DAX e pipelines ETL com Power Query.
+        </p>
+
+        <p data-en="I believe the best way to prevent an attack is to understand how it works — that's why projects like the SQL Injection defense lab exist alongside dashboards and data pipelines."
+           data-pt="Acredito que a melhor forma de prevenir um ataque é entender como ele funciona — por isso projetos como o laboratório de defesa contra SQL Injection existem lado a lado com dashboards e pipelines de dados.">
+          Acredito que a melhor forma de prevenir um ataque é entender como ele funciona — por isso projetos como o laboratório de defesa contra SQL Injection existem lado a lado com dashboards e pipelines de dados.
+        </p>
+      </div>
+
+      <div class="fade-in">
+        <div class="certs-title" data-en="certifications &amp; education" data-pt="certificações &amp; formação">certificações &amp; formação</div>
+
+        <div class="cert-item">
+          <div class="cert-dot geral"></div>
+          <div>
+            <div class="cert-issuer" data-en="Universidade Cruzeiro do Sul" data-pt="Universidade Cruzeiro do Sul">Universidade Cruzeiro do Sul</div>
+            <div class="cert-name" data-en="Computer Science" data-pt="Ciência da Computação">Ciência da Computação</div>
+            <div class="cert-detail" data-en="Undergraduate · In progress · Franca, SP" data-pt="Graduação · Em andamento · Franca, SP">Graduação · Em andamento · Franca, SP</div>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot cyber"></div>
+          <div>
+            <div class="cert-issuer">Cisco Networking Academy</div>
+            <div class="cert-name">Junior Cybersecurity Analyst</div>
+            <div class="cert-detail">120 <span data-en="hours" data-pt="horas">horas</span></div>
+            <a href="SEU_LINK_VERIFICACAO_JR_ANALYST" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot cyber"></div>
+          <div>
+            <div class="cert-issuer">Cisco Networking Academy</div>
+            <div class="cert-name">Ethical Hacker</div>
+            <div class="cert-detail">70 <span data-en="hours" data-pt="horas">horas</span></div>
+            <a href="SEU_LINK_VERIFICACAO_ETHICAL_HACKER" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot cyber"></div>
+          <div>
+            <div class="cert-issuer">Cisco Networking Academy</div>
+            <div class="cert-name" data-en="Networking Basics" data-pt="Conceitos Básicos de Redes">Conceitos Básicos de Redes</div>
+            <div class="cert-detail">22 <span data-en="hours" data-pt="horas">horas</span></div>
+            <a href="SEU_LINK_VERIFICACAO_REDES" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot dados"></div>
+          <div>
+            <div class="cert-issuer">Cisco Networking Academy</div>
+            <div class="cert-name">Data Analytics Essentials</div>
+            <div class="cert-detail">Excel · SQL · Tableau</div>
+            <a href="SEU_LINK_VERIFICACAO_CISCO_DATA" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot dados"></div>
+          <div>
+            <div class="cert-issuer">Microsoft · Power BI</div>
+            <div class="cert-name" data-en="Advanced Excel & Power BI" data-pt="Excel Avançado & Power BI">Excel Avançado & Power BI</div>
+            <div class="cert-detail">DAX · Power Query · ETL</div>
+            <a href="SEU_LINK_VERIFICACAO_POWERBI" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot cyber"></div>
+          <div>
+            <div class="cert-issuer">DIO</div>
+            <div class="cert-name">Linux Experience</div>
+            <div class="cert-detail">41 <span data-en="hours" data-pt="horas">horas</span></div>
+            <a href="SEU_LINK_VERIFICACAO_LINUX" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot geral"></div>
+          <div>
+            <div class="cert-issuer">Curso em Vídeo · Prof. Guanabara</div>
+            <div class="cert-name">Python 3 (Worlds 1–4)</div>
+            <div class="cert-detail">160 <span data-en="hours" data-pt="horas">horas</span></div>
+            <a href="SEU_LINK_VERIFICACAO_PYTHON" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot geral"></div>
+          <div>
+            <div class="cert-issuer">Udemy / Alura</div>
+            <div class="cert-name" data-en="SQL for Data Analysis" data-pt="SQL para Análise de Dados">SQL para Análise de Dados</div>
+            <div class="cert-detail">MySQL</div>
+            <a href="SEU_LINK_VERIFICACAO_SQL" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+
+        <div class="cert-item">
+          <div class="cert-dot geral"></div>
+          <div>
+            <div class="cert-issuer">Curso em Vídeo · DIO</div>
+            <div class="cert-name">Git &amp; GitHub</div>
+            <div class="cert-detail" data-en="Versioning &amp; documentation" data-pt="Versionamento &amp; documentação">Versionamento &amp; documentação</div>
+            <a href="SEU_LINK_VERIFICACAO_GIT" target="_blank" class="cert-verify" data-en="Verify ↗" data-pt="Verificar ↗">Verificar ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CYBERSECURITY PROJECTS -->
+<section id="cyber-projects">
+  <div class="container">
+    <div class="section-head fade-in">
+      <div>
+        <div class="eyebrow" data-en="cybersecurity" data-pt="cybersecurity">cybersecurity</div>
+        <h2><span data-en="Security " data-pt="Projetos de ">Security </span><span class="hl" data-en="Projects" data-pt="Segurança">Projects</span></h2>
+      </div>
+    </div>
+
+    <div class="projects-grid">
+      <div class="project-card fade-in">
+        <div class="project-top">
+          <div class="project-icon">🛡️</div>
+          <a href="https://github.com/Stefaniasgs/sql-injection-lab" target="_blank" class="project-link">GitHub</a>
+        </div>
+        <div class="project-title" data-en="Defense Lab: SQL Injection" data-pt="Laboratório de Defesa: SQL Injection">Laboratório de Defesa: SQL Injection</div>
+        <div class="project-desc" data-en="A practical Python lab to demonstrate SQL Injection vulnerabilities and apply defense techniques based on OWASP best practices, such as Parameterized Queries and Data Sanitization." data-pt="Um laboratório prático em Python para demonstrar vulnerabilidades de SQL Injection e aplicar técnicas de defesa baseadas em boas práticas da OWASP, como Queries Parametrizadas e Sanitização de Dados.">
+          Um laboratório prático em Python para demonstrar vulnerabilidades de SQL Injection e aplicar técnicas de defesa baseadas em boas práticas da OWASP, como Queries Parametrizadas e Sanitização de Dados.
+        </div>
+        <div class="project-tags">
+          <span class="tag">Python</span><span class="tag">SQLite</span><span class="tag">OWASP</span>
+        </div>
+      </div>
+
+      <div class="project-card fade-in">
+        <div class="project-top">
+          <div class="project-icon">🔐</div>
+          <a href="https://github.com/Stefaniasgs/caesar-cipher" target="_blank" class="project-link">GitHub</a>
+        </div>
+        <div class="project-title" data-en="Cryptography System · Vigenère Cipher" data-pt="Sistema de Criptografia · Cifra de Vigenère">Sistema de Criptografia · Cifra de Vigenère</div>
+        <div class="project-desc" data-en="Implementation of a Python cryptography system based on the Vigenère Cipher, with support for multiple alphabets and keys. Project focused on cryptographic fundamentals and programming logic." data-pt="Implementação de um sistema de criptografia em Python baseado na Cifra de Vigenère, com suporte a múltiplos alfabetos e chaves. Projeto focado em fundamentos criptográficos e lógica de programação.">
+          Implementação de um sistema de criptografia em Python baseado na Cifra de Vigenère, com suporte a múltiplos alfabetos e chaves. Projeto focado em fundamentos criptográficos e lógica de programação.
+        </div>
+        <div class="project-tags">
+          <span class="tag">Python</span><span class="tag" data-en="Cryptography" data-pt="Criptografia">Criptografia</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Logs EDA — projeto em destaque, comum às duas trilhas -->
+    <div class="featured fade-in">
+      <div class="featured-layout">
+        <div class="featured-imgs">
+          <div class="featured-img-wrap">
+            <div class="featured-img-label">Event Types, Severity Map &amp; Synthetic Data Config</div>
+            <img src="imagens/script_eda_1.png" alt="Script EDA - Configuração de dados sintéticos"/>
+          </div>
+        </div>
+        <div>
+          <div class="featured-title" data-en="Security Logs EDA" data-pt="Análise Exploratória · Logs de Segurança">Análise Exploratória · Logs de Segurança</div>
+          <p class="featured-text" data-en="Exploratory data analysis pipeline in Python (Pandas, Seaborn, Matplotlib) for synthetic security logs. Covers data cleaning with null handling, descriptive statistics, and a visual dashboard with 4 panels: event distribution, severity, temporal attack pattern and geographic origin." data-pt="Pipeline de análise exploratória em Python (Pandas, Seaborn, Matplotlib) para logs de segurança sintéticos: limpeza de dados com tratamento de nulos, estatísticas descritivas e dashboard visual com 4 painéis (distribuição de eventos, severidade, padrão temporal de ataques e origem geográfica).">
+            Pipeline de análise exploratória em Python (Pandas, Seaborn, Matplotlib) para logs de segurança sintéticos: limpeza de dados com tratamento de nulos, estatísticas descritivas e dashboard visual com 4 painéis (distribuição de eventos, severidade, padrão temporal de ataques e origem geográfica).
+          </p>
+          <div class="pipeline">
+            <div class="pipe-step"><span class="pipe-num">01</span><span class="pipe-label" data-en="Generate synthetic event logs" data-pt="Gerar logs de eventos sintéticos">Gerar logs de eventos sintéticos</span></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step"><span class="pipe-num">02</span><span class="pipe-label" data-en="Clean data &amp; handle nulls" data-pt="Limpar dados e tratar nulos">Limpar dados e tratar nulos</span></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step"><span class="pipe-num">03</span><span class="pipe-label" data-en="Compute descriptive statistics" data-pt="Calcular estatísticas descritivas">Calcular estatísticas descritivas</span></div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step"><span class="pipe-num">04</span><span class="pipe-label" data-en="Build 4-panel visual dashboard" data-pt="Montar dashboard visual de 4 painéis">Montar dashboard visual de 4 painéis</span></div>
+          </div>
+          <div class="project-tags">
+            <span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">Seaborn</span><span class="tag">Matplotlib</span>
+          </div>
+          <a href="https://github.com/Stefaniasgs/security-logs-eda" target="_blank" class="btn-view" data-en="View on GitHub ↗" data-pt="Ver no GitHub ↗">Ver no GitHub ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DADOS PROJECTS -->
+<section id="dados-projects">
+  <div class="container">
+    <div class="section-head fade-in">
+      <div>
+        <div class="eyebrow" data-en="data &amp; bi" data-pt="dados &amp; bi">dados &amp; bi</div>
+        <h2><span data-en="Data " data-pt="Projetos de ">Data </span><span class="hl" data-en="Projects" data-pt="Dados">Projects</span></h2>
+      </div>
+    </div>
+
+    <!-- IT Cost Dashboard -->
+    <div class="featured fade-in">
+      <div class="featured-layout">
+        <div class="featured-img-wrap">
+          <img src="imagens/dashboard_ti.png" alt="Dashboard de Custos do Setor de TI"/>
+        </div>
+        <div>
+          <div class="featured-title" data-en="IT Department Cost Dashboard" data-pt="Dashboard de Custos do Setor de TI">Dashboard de Custos do Setor de TI</div>
+          <p class="featured-text" data-en="Interactive Power BI dashboard for analyzing the operational costs of an IT department, covering categories such as materials, software licenses, professionals and maintenance." data-pt="Dashboard interativo em Power BI para análise dos custos operacionais de um departamento de TI, cobrindo categorias como materiais, licenças de software, profissionais e manutenção.">
+            Dashboard interativo em Power BI para análise dos custos operacionais de um departamento de TI, cobrindo categorias como materiais, licenças de software, profissionais e manutenção.
+          </p>
+          <p class="featured-text" data-en="The project includes a complete data pipeline: raw data is processed and validated in Python before being loaded into Power BI, where KPIs, charts and summary tables provide a clear overview of spending patterns across departments and months." data-pt="O projeto inclui um pipeline de dados completo: os dados brutos são processados e validados em Python antes de serem carregados no Power BI, onde KPIs, gráficos e tabelas resumidas oferecem uma visão clara dos padrões de gastos por departamento e mês.">
+            O projeto inclui um pipeline de dados completo: os dados brutos são processados e validados em Python antes de serem carregados no Power BI, onde KPIs, gráficos e tabelas resumidas oferecem uma visão clara dos padrões de gastos por departamento e mês.
+          </p>
+          <div class="project-tags">
+            <span class="tag">Power BI</span><span class="tag">Python</span><span class="tag">DAX</span><span class="tag">ETL</span><span class="tag">KPIs</span>
+          </div>
+          <a href="https://github.com/Stefaniasgs/it-cost-dashboard" target="_blank" class="btn-view" data-en="View on GitHub ↗" data-pt="Ver no GitHub ↗">Ver no GitHub ↗</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HTML Security Report Generator -->
+    <div class="featured fade-in" style="margin-top:1.4rem;">
+      <div class="featured-layout">
+        <div class="featured-imgs">
+          <div class="featured-img-wrap">
+            <div class="featured-img-label">01 · Incident Data Generation</div>
+            <img src="imagens/script_report_1.png" alt="Script - Geração de dados de incidentes"/>
+          </div>
+          <div class="featured-img-wrap">
+            <div class="featured-img-label">02 · KPI Calculation</div>
+            <img src="imagens/script_report_2.png" alt="Script - Cálculo de KPIs"/>
+          </div>
+        </div>
+        <div>
+          <div class="featured-title" data-en="HTML Security Report Generator" data-pt="Gerador de Relatório de Segurança HTML">Gerador de Relatório de Segurança HTML</div>
+          <p class="featured-text" data-en="Automates the generation of security reports with pure Python, no external templates. Calculates real SOC KPIs: TTD (Time to Detect) and TTR (Time to Resolve) using Pandas. TTR ignores still-open cases to avoid statistical distortion." data-pt="Automatiza a geração de relatórios de segurança com Python puro, sem templates externos. Calcula KPIs reais de SOC: TTD (Time to Detect) e TTR (Time to Resolve) com Pandas. O TTR ignora casos ainda abertos para evitar distorção estatística.">
+            Automatiza a geração de relatórios de segurança com Python puro, sem templates externos. Calcula KPIs reais de SOC: TTD (Time to Detect) e TTR (Time to Resolve) com Pandas. O TTR ignora casos ainda abertos para evitar distorção estatística.
+          </p>
+          <p class="featured-text" data-en="The HTML output is generated with f-strings and the trend chart is built in pure CSS, zero dependencies beyond the data stack. Opens in any browser." data-pt="O HTML é gerado com f-strings e o gráfico de tendência é construído em CSS puro, zero dependências além do stack de dados. Abre em qualquer navegador.">
+            O HTML é gerado com f-strings e o gráfico de tendência é construído em CSS puro, zero dependências além do stack de dados. Abre em qualquer navegador.
+          </p>
+          <div class="project-tags">
+            <span class="tag">Python</span><span class="tag">Pandas</span><span class="tag">NumPy</span><span class="tag">HTML·CSS</span>
+          </div>
+          <a href="https://github.com/Stefaniasgs/SEU_REPO_REPORT" target="_blank" class="btn-view" data-en="View on GitHub ↗" data-pt="Ver no GitHub ↗">Ver no GitHub ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="eyebrow fade-in" data-en="tech stack" data-pt="stack técnica">stack técnica</div>
+    <h2 class="fade-in"><span data-en="My " data-pt="Minhas ">My </span><span class="hl" data-en="Skills" data-pt="Habilidades">Habilidades</span></h2>
+
+    <div class="skills-cols" style="margin-top:2.4rem;">
+      <div class="fade-in cyber">
+        <div class="skills-col-label cyber" data-en="Cybersecurity &amp; Networks" data-pt="Cybersecurity &amp; Redes">Cybersecurity &amp; Redes</div>
+
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name" data-en="SOC &amp; Threat Analysis" data-pt="SOC &amp; Análise de Ameaças">SOC &amp; Análise de Ameaças</span><span class="skill-row-pct">80%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name" data-en="Networks &amp; Linux" data-pt="Redes &amp; Linux">Redes &amp; Linux</span><span class="skill-row-pct">75%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name">OWASP</span><span class="skill-row-pct">70%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name">Python</span><span class="skill-row-pct">72%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:72%"></div></div>
+        </div>
+      </div>
+
+      <div class="fade-in dados">
+        <div class="skills-col-label dados" data-en="Data &amp; BI" data-pt="Dados &amp; BI">Dados &amp; BI</div>
+
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name">SQL · MySQL</span><span class="skill-row-pct">80%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name">Power BI</span><span class="skill-row-pct">78%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:78%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name">Python (Pandas)</span><span class="skill-row-pct">75%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div>
+        </div>
+        <div class="skill-row">
+          <div class="skill-row-top"><span class="skill-row-name">Tableau</span><span class="skill-row-pct">70%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:2.5rem; display:flex; gap:0.6rem; flex-wrap:wrap;" class="fade-in">
+      <span class="tag" style="color:var(--accent); background:var(--accent-dim); border-color:var(--accent-bd);">Excel</span>
+      <span class="tag" style="color:var(--accent); background:var(--accent-dim); border-color:var(--accent-bd);">Git &amp; GitHub</span>
+      <span class="tag" style="color:var(--accent); background:var(--accent-dim); border-color:var(--accent-bd);">DAX</span>
+      <span class="tag" style="color:var(--accent); background:var(--accent-dim); border-color:var(--accent-bd);">Power Query · ETL</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="container">
+    <div class="contato-inner">
+      <div class="eyebrow fade-in" data-en="contact" data-pt="contato" style="justify-content:center;">contato</div>
+      <h2 class="fade-in"><span data-en="Let's " data-pt="Vamos ">Let's </span><span class="hl" data-en="talk?" data-pt="conversar?">conversar?</span></h2>
+      <p class="contato-sub fade-in" data-en="Available for internships and junior opportunities in cybersecurity or data analysis." data-pt="Disponível para estágios e oportunidades júnior em cibersegurança ou análise de dados.">
+        Disponível para estágios e oportunidades júnior em cibersegurança ou análise de dados.
+      </p>
+
+      <div class="contact-items fade-in">
+        <a href="mailto:stefaniasilva0000@gmail.com" class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg></div>
+          <div><div class="contact-label">E-mail</div><div class="contact-value">stefaniasilva0000@gmail.com</div></div>
+        </a>
+        <a href="https://www.linkedin.com/in/stefania-silva-aa84983a5" target="_blank" class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4V9h4v1.5"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div>
+          <div><div class="contact-label">LinkedIn</div><div class="contact-value">stefania-silva-aa84983a5</div></div>
+        </a>
+        <a href="https://github.com/Stefaniasgs" target="_blank" class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg></div>
+          <div><div class="contact-label">GitHub</div><div class="contact-value">github.com/Stefaniasgs</div></div>
+        </a>
+        <a href="tel:+5516992877786" class="contact-item">
+          <div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.01 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.13 1 .37 1.97.71 2.91a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.17-1.17a2 2 0 012.11-.45c.94.34 1.91.58 2.91.71A2 2 0 0122 14.92v2z"/></svg></div>
+          <div><div class="contact-label" data-en="Phone" data-pt="Telefone">Telefone</div><div class="contact-value">(16) 99287-7786</div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-inner">
+    <span class="footer-copy">&copy; <span id="year"></span> · <span class="accent">Stefania Silva Guedes</span></span>
+    <span class="footer-copy" style="opacity:0.6;">Franca, SP · Cybersecurity &amp; Dados</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function setLang(lang) {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+    document.querySelectorAll('[data-en]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (val) el.innerHTML = val;
+    });
+  }
+  setLang('pt');
+
+  // Fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), (i % 4) * 90);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Signature rail: dot position tracks scroll progress
+  const dot = document.getElementById('rail-dot');
+  function updateRail() {
+    const scrolled = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? scrolled / max : 0;
+    dot.style.top = (pct * 100) + '%';
+  }
+  window.addEventListener('scroll', updateRail, { passive: true });
+  updateRail();
+</script>
+</body>
+</html>
